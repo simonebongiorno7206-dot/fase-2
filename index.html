@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>...</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      color: #b5b5b5;
+      font-family: 'Courier New', Courier, monospace;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Effetto leggero CRT / vignettatura */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, transparent 45%, rgba(0, 0, 0, 0.92) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 20px 60px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Logo in alto */
+    .logo-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .logo-img {
+      width: 115px;
+      max-width: 32vw;
+      height: auto;
+      display: block;
+      /* Leggero alone per rendere visibile la scritta scura C4T24 sul nero */
+      filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.55))
+              drop-shadow(0 0 10px rgba(255, 255, 255, 0.14));
+      animation: subtlePulse 6s infinite ease-in-out;
+    }
+
+    @keyframes subtlePulse {
+      0%, 100% { opacity: 0.92; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.015); }
+    }
+
+    /* Schermata Login */
+    #login-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+      max-width: 340px;
+      gap: 18px;
+      transition: opacity 0.4s ease;
+    }
+
+    .prompt-label {
+      font-size: 0.85rem;
+      letter-spacing: 0.35em;
+      color: #6e6e6e;
+      text-transform: uppercase;
+      text-align: center;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      border-bottom: 1px solid #2b2b2b;
+      padding-bottom: 6px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .input-group:focus-within {
+      border-bottom-color: #777777;
+    }
+
+    .input-group.error {
+      border-bottom-color: #6b0000;
+      box-shadow: 0 6px 14px -8px rgba(160, 0, 0, 0.8);
+      animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    input[type="password"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #d4d4d4;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.15rem;
+      letter-spacing: 0.4em;
+      text-align: center;
+      padding: 6px 0 6px 18px;
+      caret-color: #888888;
+    }
+
+    button.submit-btn {
+      background: transparent;
+      border: none;
+      color: #4a4a4a;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    button.submit-btn:hover {
+      color: #b5b5b5;
+      transform: translateX(2px);
+    }
+
+    /* Schermata Segreta */
+    #secret-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    #secret-screen.visible {
+      display: flex;
+      opacity: 1;
+    }
+
+    .secret-frame {
+      padding: 6px;
+      border: 1px solid #1a1a1a;
+      background-color: #050505;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 1);
+    }
+
+    .secret-img {
+      max-width: 86vw;
+      max-height: 66vh;
+      width: auto;
+      height: auto;
+      display: block;
+      filter: contrast(1.06) brightness(0.88) saturate(0.82);
+    }
+
+    /* Flash glitch al cambio pagina */
+    .glitch-flash {
+      animation: glitchAnim 0.28s steps(2, end);
+    }
+
+    @keyframes glitchAnim {
+      0% { filter: invert(1); transform: scale(1.02); }
+      50% { filter: contrast(3) brightness(0.3); transform: translateX(-4px); }
+      100% { filter: none; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="mainContainer">
+    <header class="logo-wrapper">
+      <img src="logo.png" alt="" class="logo-img">
+    </header>
+
+    <main id="login-screen">
+      <label for="pwd" class="prompt-label">INSERISCI PASSWORD</label>
+      <div class="input-group" id="inputGroup">
+        <input type="password" id="pwd" autocomplete="off" spellcheck="false" autofocus>
+        <button type="button" class="submit-btn" id="submitBtn" aria-label="Invia">&rarr;</button>
+      </div>
+    </main>
+
+    <section id="secret-screen">
+      <div class="secret-frame">
+        <img src="segreto.jpeg" alt="" class="secret-img">
+      </div>
+    </section>
+
+    <div style="height: 10px;"></div>
+  </div>
+
+  <script>
+    const SECRET_CODE = "ZXXZZXZ";
+    const input = document.getElementById("pwd");
+    const submitBtn = document.getElementById("submitBtn");
+    const inputGroup = document.getElementById("inputGroup");
+    const loginScreen = document.getElementById("login-screen");
+    const secretScreen = document.getElementById("secret-screen");
+    const mainContainer = document.getElementById("mainContainer");
+
+    function verifyPassword() {
+      if (input.value === SECRET_CODE) {
+        mainContainer.classList.add("glitch-flash");
+        loginScreen.style.opacity = "0";
+        setTimeout(() => {
+          loginScreen.style.display = "none";
+          secretScreen.style.display = "flex";
+          requestAnimationFrame(() => {
+            secretScreen.classList.add("visible");
+          });
+          mainContainer.classList.remove("glitch-flash");
+        }, 260);
+      } else {
+        inputGroup.classList.remove("error");
+        void inputGroup.offsetWidth; // riavvia animazione
+        inputGroup.classList.add("error");
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    submitBtn.addEventListener("click", verifyPassword);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        verifyPassword();
+      }
+    });
+  </script>
+</body>
+</html>
